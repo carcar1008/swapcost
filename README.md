@@ -50,13 +50,24 @@ are not.
 
 ## How close is it?
 
-It's an estimate, and **it hasn't been compared with sliced results yet**. If
-you do that, please [open an issue](https://github.com/carcar1008/swapcost/issues)
-with both numbers.
+Here is a painted pickup truck (2 filaments, 472 layers) next to the real slice
+from Creality Print 7.3 for a K2 Pro:
+
+| | swapcost | Creality Print |
+|---|---|---|
+| Swaps | 147 | 145 |
+| Flushed filament | 96 cm³ | 95 cm³ |
+| Time swapping | 4 h 52 min | 4 h 48 min |
+
+A simpler print with one swap matched too. That's **only two projects, one slicer
+and one printer**, so expect surprises elsewhere. The real flush and time numbers
+were worked out from the sliced G-code, not measured on a printer. If you compare
+one of your own, please
+[open an issue](https://github.com/carcar1008/swapcost/issues) with both numbers.
 
 It doesn't count:
 
-- supports and prime towers
+- supports, and the prime tower (about 9 cm³ more on that truck)
 - solid layers under painted flat faces, so painted tops and bottoms come out low
 - filament saved by flushing into infill or objects
 - the first filament load
