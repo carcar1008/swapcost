@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "swapcost"
+version = "0.1.0"
+description = "See what filament swaps will cost in a multicolor 3MF before you slice it"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "carcar1008" }]
+keywords = ["3d-printing", "3mf", "multicolor", "filament", "orcaslicer", "bambu-studio", "creality"]
+dependencies = ["numpy>=1.24"]
+
+[project.scripts]
+swapcost = "swapcost.cli:main"
+
+[project.urls]
+Source = "https://github.com/carcar1008/swapcost"
+Issues = "https://github.com/carcar1008/swapcost/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
