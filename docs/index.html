@@ -5,53 +5,76 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#dce7e0">
 <title>swapcost: see what color swaps will waste</title>
-<meta name="description" content="Open a multicolor 3MF project and see how many filament swaps it needs and how much plastic and time they use. Your file stays on your computer.">
+<meta name="description" content="Open a multicolor 3MF project and watch how many filament swaps it needs and how much plastic and time they use. Your file stays on your computer.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<div class="top">
+<div class="stage">
 <header class="bar wrap">
-<a class="name" href="index.html">swapcost</a>
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#0b6b46" d="M4 5h24v6H4zM4 21h24v6H4zM4 13h11v6H4z"/><path fill="#d9480f" d="M17 13h11v6H17z"/></svg>swapcost</a>
 <a href="https://github.com/carcar1008/swapcost">Source code on GitHub</a>
 </header>
 <main id="main" class="tool wrap">
 <div class="intro">
 <h1>See what color swaps will waste before you print</h1>
-<p>Open a multicolor 3MF project. swapcost counts the filament swaps and estimates how much plastic and time they use up.</p>
+<p class="lead">Open a multicolor 3MF project and watch it print, next to the pile of filament it flushes away, drawn to scale.</p>
 <button class="button" id="open" type="button">Open a 3MF file</button>
 <input id="file" type="file" accept=".3mf" hidden>
-<p class="note">You can also drop a file anywhere on this page. It stays on your computer and is never uploaded.</p>
+<p class="note" id="shown">Or drop one anywhere on this page. It stays on your computer.</p>
 <button class="text-button" id="example" type="button" hidden>Show the example again</button>
+<p class="message" id="message" role="status"></p>
 <noscript><p>This page needs JavaScript, because it reads your file inside your browser.</p></noscript>
 </div>
-<figure class="bed" id="bed">
-<div class="view">
-<canvas id="model" role="img" aria-label="Side view of the print"></canvas>
-<canvas id="layers" role="img" aria-label="Filaments used in each layer"></canvas>
+<div class="viewer">
+<canvas id="view" tabindex="0" role="img" aria-label="3D view of the print"></canvas>
 </div>
-<figcaption class="caption"><span id="shown">Loading the example</span><span>Right: the filaments in each layer</span></figcaption>
-</figure>
 </main>
+<section class="deck" id="deck" aria-label="Playback">
+<div class="wrap">
+<div class="play-row">
+<button class="play" id="play" type="button" aria-label="Play the print">
+<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+<svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+</button>
+<div class="track">
+<canvas id="layers" aria-hidden="true"></canvas>
+<input id="layer" type="range" min="0" max="1" step="1" value="1" aria-label="Layer">
 </div>
-<section class="answer wrap" aria-label="Result">
-<p class="message" id="message" role="status"></p>
-<div class="plate-pick" id="pick" hidden>
-<label for="plate">Plate</label>
-<select id="plate"></select>
 </div>
-<div class="plate" id="result"></div>
+<div class="readout">
+<dl class="figures">
+<div><dt id="swap-word">swaps</dt><dd id="swaps">0</dd></div>
+<div><dt>flushed</dt><dd id="grams">0 g</dd></div>
+<div><dt>spent swapping</dt><dd id="time">0 min</dd></div>
+</dl>
+<p class="at" id="at">Layer 0 of 0</p>
+</div>
+</div>
+</section>
+</div>
+<div class="answer wrap">
+<section class="ideas" aria-labelledby="ideas-title">
+<h2 id="ideas-title">Ways to waste less</h2>
+<div class="pick" id="pick" hidden><label>Plate<select id="plate"></select></label></div>
+<p id="summary"></p>
+<ul id="ideas"></ul>
+<p id="assumed" hidden>This file doesn't say how much your printer flushes, so 280 mm³ per swap was assumed.</p>
+</section>
+<section class="adjust" aria-labelledby="adjust-title">
+<h2 id="adjust-title">Try other settings</h2>
 <form id="settings">
-<fieldset class="settings">
-<label>Layer height (mm)<input id="height" type="number" min="0.04" max="2" step="0.01" inputmode="decimal"></label>
-<label>Seconds per swap<input id="seconds" type="number" min="1" max="3600" step="1" inputmode="numeric"></label>
-</fieldset>
+<label>Layer height in mm<input id="height" type="number" min="0.04" max="2" step="0.01" inputmode="decimal"><small>Thicker layers mean fewer swaps.</small></label>
+<label>Seconds per swap<input id="seconds" type="number" min="1" max="3600" step="1" inputmode="numeric"><small>How long your printer takes to change filament.</small></label>
 </form>
 </section>
-<div class="reading wrap">
+</div>
+<div class="facts">
+<div class="wrap">
 <section>
 <h2>How close is it?</h2>
 <div class="table">
@@ -78,6 +101,18 @@
 <p>It's made for projects saved by Bambu Studio, OrcaSlicer and Creality Print, but only Creality Print files have been tried.</p>
 </section>
 </div>
+</div>
+<section class="private" aria-labelledby="private-title">
+<div class="wrap">
+<h2 id="private-title">Your file never leaves your computer</h2>
+<div>
+<div>
+<p>Everything runs inside your browser. There are no uploads, cookies, trackers, ads or accounts, and closing the page clears your file.</p>
+<p><a href="privacy.html">Read the privacy page</a></p>
+</div>
+</div>
+</div>
+</section>
 <footer>
 <div class="wrap">
 <nav aria-label="Footer">

@@ -445,7 +445,7 @@ function* permutations(list) {
 }
 
 function less(a, b) {
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i];
+  for (let i = 0; i < Math.min(a.length, 3); i++) if (a[i] !== b[i]) return a[i] < b[i];
   return false;
 }
 
@@ -464,14 +464,14 @@ function paths(used, cost) {
     const start = order[0], end = order[order.length - 1];
     const key = `${start}/${end}`;
     if (!best.has(key) || less([volume, weight], best.get(key).total)) {
-      best.set(key, { start, end, total: [volume, weight] });
+      best.set(key, { start, end, order, total: [volume, weight] });
     }
   }
   return [...best.values()];
 }
 
 function cheapestOrder({ filaments, table, count }, cost) {
-  let state = new Map([[null, [0, 0, 0]]]);
+  let state = new Map([[null, [0, 0, 0, null]]]);
   let previous = "", steps = [], size = 0;
   for (let layer = 0; layer < count; layer++) {
     const used = filaments.filter((_, i) => table[i][layer]);
@@ -479,17 +479,32 @@ function cheapestOrder({ filaments, table, count }, cost) {
     const key = used.join();
     if (key !== previous) { steps = paths(used, cost); previous = key; size = used.length; }
     const next = new Map();
-    for (const [last, [volume, swaps, weight]] of state) {
-      for (const { start, end, total } of steps) {
+    for (const [last, [volume, swaps, weight, before]] of state) {
+      for (const { start, end, order, total } of steps) {
         const change = last !== null && last !== start;
         const extra = change ? cost(last, start) : [0, 0];
-        const option = [volume + total[0] + extra[0], swaps + size - 1 + (change ? 1 : 0), weight + total[1] + extra[1]];
+        const option = [volume + total[0] + extra[0], swaps + size - 1 + (change ? 1 : 0), weight + total[1] + extra[1], { before, layer, order }];
         if (!next.has(end) || less(option, next.get(end))) next.set(end, option);
       }
     }
     state = next;
   }
   return [...state.values()].reduce((a, b) => (less(b, a) ? b : a));
+}
+
+// Turns the chosen order into a list of swaps: the layer, the new filament and the volume.
+function swapList(node, cost) {
+  const chain = [];
+  for (; node; node = node.before) chain.push(node);
+  const list = [];
+  let last = null;
+  for (const { layer, order } of chain.reverse()) {
+    for (const next of order) {
+      if (last !== null && last !== next) list.push({ layer, to: next, volume: cost(last, next)[0] });
+      last = next;
+    }
+  }
+  return list;
 }
 
 export function estimate(triangles, s, seconds = null, axis = 2, sign = 1) {
@@ -500,13 +515,13 @@ export function estimate(triangles, s, seconds = null, axis = 2, sign = 1) {
       : DEFAULT_FLUSH;
     return [volume, (volume * (s.density[b - 1] ?? 1.24)) / 1000];
   };
-  const [volume, swaps, grams] = cheapestOrder(use, cost);
+  const [volume, swaps, grams, trail] = cheapestOrder(use, cost);
   let mixed = 0;
   for (let i = 0; i < use.count; i++) if (use.table.reduce((n, t) => n + t[i], 0) > 1) mixed++;
   return {
     layers: use.count, mixed_layers: mixed, swaps, volume, grams,
     seconds: swaps * (seconds || s.secondsPerSwap || DEFAULT_SECONDS),
-    filaments: use.filaments, table: use.table,
+    filaments: use.filaments, table: use.table, trail, cost,
   };
 }
 
@@ -516,6 +531,7 @@ export function analyse(project, { layerHeight = null, seconds = null } = {}) {
   if (layerHeight) s.layerHeight = layerHeight;
   return {
     layer_height: s.layerHeight,
+    first_layer: s.firstLayer,
     has_flush_table: s.flush !== null,
     seconds_per_swap: seconds || s.secondsPerSwap || DEFAULT_SECONDS,
     colours: s.colours,
@@ -531,7 +547,8 @@ export function analyse(project, { layerHeight = null, seconds = null } = {}) {
           turned[label] = estimate(triangles, s, seconds, axis, sign).swaps;
         }
       }
-      return { name, ...now, saved_if_separate: saved, orientations: turned };
+      const { trail, cost, ...plain } = now;
+      return { name, ...plain, events: swapList(trail, cost), saved_if_separate: saved, orientations: turned };
     }),
   };
 }
