@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>swapcost: see what color swaps will waste</title>
+<meta name="description" content="Open a multicolor 3MF project and see how many filament swaps it needs and how much plastic and time they use. Your file stays on your computer.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="top">
+<header class="bar wrap">
+<a class="name" href="index.html">swapcost</a>
+<a href="https://github.com/carcar1008/swapcost">Source code on GitHub</a>
+</header>
+<main id="main" class="tool wrap">
+<div class="intro">
+<h1>See what color swaps will waste before you print</h1>
+<p>Open a multicolor 3MF project. swapcost counts the filament swaps and estimates how much plastic and time they use up.</p>
+<button class="button" id="open" type="button">Open a 3MF file</button>
+<input id="file" type="file" accept=".3mf" hidden>
+<p class="note">You can also drop a file anywhere on this page. It stays on your computer and is never uploaded.</p>
+<button class="text-button" id="example" type="button" hidden>Show the example again</button>
+<noscript><p>This page needs JavaScript, because it reads your file inside your browser.</p></noscript>
+</div>
+<figure class="bed" id="bed">
+<div class="view">
+<canvas id="model" role="img" aria-label="Side view of the print"></canvas>
+<canvas id="layers" role="img" aria-label="Filaments used in each layer"></canvas>
+</div>
+<figcaption class="caption"><span id="shown">Loading the example</span><span>Right: the filaments in each layer</span></figcaption>
+</figure>
+</main>
+</div>
+<section class="answer wrap" aria-label="Result">
+<p class="message" id="message" role="status"></p>
+<div class="plate-pick" id="pick" hidden>
+<label for="plate">Plate</label>
+<select id="plate"></select>
+</div>
+<div class="plate" id="result"></div>
+<form id="settings">
+<fieldset class="settings">
+<label>Layer height (mm)<input id="height" type="number" min="0.04" max="2" step="0.01" inputmode="decimal"></label>
+<label>Seconds per swap<input id="seconds" type="number" min="1" max="3600" step="1" inputmode="numeric"></label>
+</fieldset>
+</form>
+</section>
+<div class="reading wrap">
+<section>
+<h2>How close is it?</h2>
+<div class="table">
+<table>
+<caption>A painted pickup truck with 2 filaments and 472 layers, next to the real slice from Creality Print 7.3 for a K2 Pro.</caption>
+<thead><tr><th scope="col">What</th><th scope="col">swapcost</th><th scope="col">Creality Print</th></tr></thead>
+<tbody>
+<tr><th scope="row">Swaps</th><td>147</td><td>145</td></tr>
+<tr><th scope="row">Flushed filament</th><td>96 cm³</td><td>95 cm³</td></tr>
+<tr><th scope="row">Time swapping</th><td>4 h 52 min</td><td>4 h 48 min</td></tr>
+</tbody>
+</table>
+</div>
+<p>Only two projects from one slicer have been compared so far, so treat the numbers as estimates. If yours are off, <a href="https://github.com/carcar1008/swapcost/issues">report it on GitHub</a>.</p>
+</section>
+<section>
+<h2>What it leaves out</h2>
+<ul>
+<li>Supports and the prime tower</li>
+<li>Solid layers under painted flat faces, so painted tops and bottoms come out low</li>
+<li>Filament saved by flushing into infill or objects</li>
+<li>Loading the first filament</li>
+</ul>
+<p>It's made for projects saved by Bambu Studio, OrcaSlicer and Creality Print, but only Creality Print files have been tried.</p>
+</section>
+</div>
+<footer>
+<div class="wrap">
+<nav aria-label="Footer">
+<a href="index.html">swapcost</a>
+<a href="privacy.html">Privacy</a>
+<a href="terms.html">Terms</a>
+<a href="https://github.com/carcar1008/swapcost">Source code</a>
+<a href="https://github.com/carcar1008/swapcost/issues">Report a problem</a>
+</nav>
+<p>swapcost is an independent hobby project. It isn't made, endorsed or sponsored by Creality, Bambu Lab, OrcaSlicer or Prusa. Their names belong to their owners and only say which files this page can read.</p>
+</div>
+</footer>
+</body>
+</html>
