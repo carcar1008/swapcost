@@ -18,6 +18,9 @@ Plate 1: 472 layers, 2 filament(s)
     - Print the filament 1 (#000000) areas as separate parts: 147 fewer swaps
 ```
 
+**Try it in your browser: https://carcar1008.github.io/swapcost/**
+Your file stays on your computer.
+
 ## Install
 
 Needs Python 3.10 or newer.
